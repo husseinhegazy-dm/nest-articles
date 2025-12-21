@@ -27,6 +27,11 @@ export class ArticlesController {
     return this.articlesService.create(createArticleDto);
   }
 
+  @Delete()
+  async deleteMany(@Body('ids') ids: number[]) {
+    return this.articlesService.deleteMany(ids);
+  }
+
   @Patch(':id')
   async updateOne(
     @Body() updateArticleDto: UpdateArticleDto,

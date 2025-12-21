@@ -146,4 +146,12 @@ export class ArticlesService {
 
     return this.prisma.article.delete({ where: { id } });
   }
+
+  async deleteMany(ids: number[]) {
+    return this.prisma.article.deleteMany({
+      where: {
+        id: { in: ids },
+      },
+    });
+  }
 }

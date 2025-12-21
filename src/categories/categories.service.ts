@@ -34,6 +34,13 @@ export class CategoriesService {
       {
         where: { ...whereFilter },
         orderBy: orderByFilter,
+        include: {
+          _count: {
+            select: {
+              articles: true,
+            },
+          },
+        },
       },
       {
         page,
