@@ -20,6 +20,10 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
     return this._client.article;
   }
 
+  get client() {
+    return this._client;
+  }
+
   get comment() {
     return this._client.comment;
   }

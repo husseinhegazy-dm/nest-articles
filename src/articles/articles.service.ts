@@ -1,7 +1,10 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { FilterAndPaginationArticlesDto } from './dto/list-article.dto';
-import { CreateArticleDto } from './dto/create-article.dto';
+import {
+  BulkAssignCategoriesDto,
+  CreateArticleDto,
+} from './dto/create-article.dto';
 import { UpdateArticleDto } from './dto/update-article.dto';
 import { FilterService } from 'src/prisma/filter.provider';
 import { ENTITIES } from 'src/prisma/models.constant';
@@ -153,5 +156,35 @@ export class ArticlesService {
         id: { in: ids },
       },
     });
+  }
+
+  async bulkAssignCategories(bulkAssignCategoriesDto: BulkAssignCategoriesDto) {
+    const { articleIds, categoryId } = bulkAssignCategoriesDto;
+    const foundCount = await this.prisma.article.count({
+      where: { id: { in: articleIds } },
+    });
+    if (foundCount !== articleIds.length) {
+      throw new NotFoundException('Some articles not found');
+    }
+    const category = await this.prisma.category.findUnique({
+      where: { id: categoryId },
+    });
+    if (!category) {
+      throw new NotFoundException('Category not found');
+    }
+
+    const linkedCount = await this.prisma.client.$executeRaw`
+      INSERT INTO "_ArticleCategory" ("A", "B")
+      SELECT id, ${categoryId}
+      FROM "Article"
+      WHERE id = ANY(${articleIds}::int[])
+      ON CONFLICT DO NOTHING;
+    `;
+
+    return {
+      message: 'Categories assigned to articles successfully',
+      linkedCount,
+      category,
+    };
   }
 }

@@ -10,7 +10,7 @@ import {
 } from '@nestjs/common';
 import { ArticlesService } from './articles.service';
 import { FilterAndPaginationArticlesDto } from './dto/list-article.dto';
-import { CreateArticleDto } from './dto/create-article.dto';
+import { BulkAssignCategoriesDto, CreateArticleDto } from './dto/create-article.dto';
 import { UpdateArticleDto } from './dto/update-article.dto';
 
 @Controller('articles')
@@ -48,5 +48,10 @@ export class ArticlesController {
   @Delete(':id')
   async deleteOne(@Param('id') id: string) {
     return this.articlesService.deleteOne(+id);
+  }
+
+  @Post('bulk-assign-categories')
+  async bulkAssignCategories(@Body() bulkAssignCategoriesDto: BulkAssignCategoriesDto) {
+    return this.articlesService.bulkAssignCategories(bulkAssignCategoriesDto);
   }
 }

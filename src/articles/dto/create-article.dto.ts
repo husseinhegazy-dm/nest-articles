@@ -1,7 +1,13 @@
-
 import { ApiProperty } from '@nestjs/swagger';
 import { ArticleTypes } from '@prisma/client';
-import { IsString, IsOptional, IsNotEmpty, IsEnum, IsArray, IsNumber } from 'class-validator';
+import {
+  IsString,
+  IsOptional,
+  IsNotEmpty,
+  IsEnum,
+  IsArray,
+  IsNumber,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class CreateArticleDto {
@@ -41,4 +47,27 @@ export class CreateArticleDto {
   @IsNumber({}, { each: true })
   @Type(() => Number)
   categoryIds?: number[];
+}
+
+export class BulkAssignCategoriesDto {
+  @ApiProperty({
+    required: true,
+    description: 'Array of article IDs to assign categories to',
+    type: [Number],
+    example: [1, 2, 3],
+  })
+  @IsArray()
+  @IsNumber({}, { each: true })
+  @Type(() => Number)
+  articleIds: number[];
+
+  @ApiProperty({
+    required: true,
+    description: 'Category ID to assign to the articles',
+    type: Number,
+    example: 1,
+  })
+  @IsNotEmpty()
+  @IsNumber()
+  categoryId: number;
 }
