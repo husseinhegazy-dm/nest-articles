@@ -16,21 +16,10 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
     this._client = new PrismaClient({ adapter });
   }
 
-  get article() {
-    return this._client.article;
-  }
-
   get client() {
     return this._client;
   }
 
-  get comment() {
-    return this._client.comment;
-  }
-
-  get category() {
-    return this._client.category;
-  }
 
   async onModuleInit() {
     await this._client.$connect();

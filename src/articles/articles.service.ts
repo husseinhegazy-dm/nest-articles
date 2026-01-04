@@ -13,7 +13,7 @@ import { SortService } from 'src/prisma/sort.provider';
 
 @Injectable()
 export class ArticlesService {
-  constructor(private prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   async findAll(query: FilterAndPaginationArticlesDto) {
     const { term, page, limit, sort, categoryIds, ...rest } = query;
@@ -43,7 +43,7 @@ export class ArticlesService {
     };
 
     return paginatorFn(
-      this.prisma.article,
+      this.prisma.client.article,
       {
         where,
         orderBy: orderByFilter,
@@ -62,7 +62,7 @@ export class ArticlesService {
     const { categoryIds, ...articleData } = data;
     // Validate categories exist if provided
     if (categoryIds && categoryIds.length > 0) {
-      const categories = await this.prisma.category.findMany({
+      const categories = await this.prisma.client.category.findMany({
         where: {
           id: {
             in: categoryIds,
@@ -74,7 +74,7 @@ export class ArticlesService {
       }
     }
 
-    return this.prisma.article.create({
+    return this.prisma.client.article.create({
       data: {
         ...articleData,
         categories: {
@@ -97,7 +97,7 @@ export class ArticlesService {
 
     // Validate categories exist if provided
     if (categoryIds && categoryIds.length > 0) {
-      const categories = await this.prisma.category.findMany({
+      const categories = await this.prisma.client.category.findMany({
         where: {
           id: {
             in: categoryIds,
@@ -109,7 +109,7 @@ export class ArticlesService {
       }
     }
 
-    return this.prisma.article.update({
+    return this.prisma.client.article.update({
       where: { id },
       data: {
         ...articleData,
@@ -128,7 +128,7 @@ export class ArticlesService {
   }
 
   async findOne(id: number) {
-    return this.prisma.article.findUnique({
+    return this.prisma.client.article.findUnique({
       where: { id },
       include: {
         comments: {
@@ -147,11 +147,11 @@ export class ArticlesService {
       throw new NotFoundException(`Article with ID ${id} not found`);
     }
 
-    return this.prisma.article.delete({ where: { id } });
+    return this.prisma.client.article.delete({ where: { id } });
   }
 
   async deleteMany(ids: number[]) {
-    return this.prisma.article.deleteMany({
+    return this.prisma.client.article.deleteMany({
       where: {
         id: { in: ids },
       },
@@ -160,13 +160,13 @@ export class ArticlesService {
 
   async bulkAssignCategories(bulkAssignCategoriesDto: BulkAssignCategoriesDto) {
     const { articleIds, categoryId } = bulkAssignCategoriesDto;
-    const foundCount = await this.prisma.article.count({
+    const foundCount = await this.prisma.client.article.count({
       where: { id: { in: articleIds } },
     });
     if (foundCount !== articleIds.length) {
       throw new NotFoundException('Some articles not found');
     }
-    const category = await this.prisma.category.findUnique({
+    const category = await this.prisma.client.category.findUnique({
       where: { id: categoryId },
     });
     if (!category) {

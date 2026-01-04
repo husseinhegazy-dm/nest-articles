@@ -24,7 +24,7 @@ export class CommentsService {
       );
     }
 
-    return this.prisma.comment.create({
+    return this.prisma.client.comment.create({
       data,
     });
   }
@@ -41,7 +41,7 @@ export class CommentsService {
     }
 
     return paginatorFn(
-      this.prisma.comment,
+      this.prisma.client.comment,
       {
         where: { ...whereFilter },
         orderBy: orderByFilter,
@@ -61,7 +61,7 @@ export class CommentsService {
   }
 
   findOne(id: number) {
-    return this.prisma.comment.findUnique({ where: { id } });
+    return this.prisma.client.comment.findUnique({ where: { id } });
   }
 
   async update(id: number, data: UpdateCommentDto) {
@@ -78,7 +78,7 @@ export class CommentsService {
         );
       }
     }
-    return this.prisma.comment.update({
+    return this.prisma.client.comment.update({
       where: { id },
       data,
     });
@@ -90,6 +90,6 @@ export class CommentsService {
       throw new NotFoundException(`Comment with ID ${id} not found`);
     }
 
-    return this.prisma.comment.delete({ where: { id } });
+    return this.prisma.client.comment.delete({ where: { id } });
   }
 }

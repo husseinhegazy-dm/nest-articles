@@ -13,7 +13,7 @@ export class CategoriesService {
   constructor(private prisma: PrismaService) {}
 
   create(createCategoryDto: CreateCategoryDto) {
-    return this.prisma.category.create({
+    return this.prisma.client.category.create({
       data: createCategoryDto,
     });
   }
@@ -30,7 +30,7 @@ export class CategoriesService {
     }
 
     return paginatorFn(
-      this.prisma.category,
+      this.prisma.client.category,
       {
         where: { ...whereFilter },
         orderBy: orderByFilter,
@@ -50,7 +50,7 @@ export class CategoriesService {
   }
 
   findOne(id: number) {
-    return this.prisma.category.findUnique({
+    return this.prisma.client.category.findUnique({
       where: { id },
       include: {
         articles: true,
@@ -63,7 +63,7 @@ export class CategoriesService {
     if (!category) {
       throw new NotFoundException(`Category with ID ${id} not found`);
     }
-    return this.prisma.category.update({
+    return this.prisma.client.category.update({
       where: { id },
       data: updateCategoryDto,
     });
@@ -74,7 +74,7 @@ export class CategoriesService {
     if (!category) {
       throw new NotFoundException(`Category with ID ${id} not found`);
     }
-    return this.prisma.category.delete({
+    return this.prisma.client.category.delete({
       where: { id },
     });
   }
